@@ -3,8 +3,8 @@
 const ROLE_BADGES={admin:"⚙ ADMIN",amiraute:"★ AMIRAUTÉ",brs:"◉ BRS",member:"● MEMBRE"};
 const ROLE_COLORS={admin:"var(--or)",amiraute:"var(--ye)",brs:"#7c5cff",member:"var(--ac)"};
 const ROLE_LABELS={admin:"Admin",amiraute:"Amirauté",brs:"BRS",member:"Membre ARC"};
-const SUPA_URL="https://vejxnhmrrckpczjsdclx.supabase.co";
-const SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlanhuaG1ycmNrcGN6anNkY2x4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NDI5NDcsImV4cCI6MjA5NzIxODk0N30.btczeuZJDL3o8Z8GEQ-t6DZG2BSMn0gsUFJAf34ech4";
+const SUPA_URL="https://lfstfiwjwynkvpvlwvxn.supabase.co";
+const SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmc3RmaXdqd3lua3Zwdmx3dnhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTM4MzksImV4cCI6MjExMTc2OTgzOX0.MLwSloX3T7b43Oo-_KdAF0saCyHfxg8-Ivo_VGhrskc";
 const T={config:"arc_config",members:"arc_members",users:"arc_users",blames:"arc_blames",
   missions:"arc_missions",announce:"arc_annonces",activity:"arc_activity",
   absences:"arc_absences",reports:"arc_reports",cmdmissions:"arc_cmd_missions",documents:"arc_documents",tasks:"arc_tasks",polls:"arc_polls",pollvotes:"arc_poll_votes",formations:"arc_formations",activites:"arc_activites",tickets:"arc_tickets",messages:"arc_messages",rapports:"arc_rapports",
