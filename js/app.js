@@ -625,3 +625,52 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#us
   },{passive:true});
   document.addEventListener("pointerleave",()=>{clear(el);el=null;});
 })();
+
+
+/* === Fusion salon Rapports : redaction + consultation pour tous les comptes connectes === */
+(function(){
+  if(window.__crMergeInstalled) return;
+  window.__crMergeInstalled = true;
+  /* 1) Tout compte connecte peut rediger un compte rendu */
+  try{ window.canWriteRapport = function(){ return true; }; }catch(e){}
+  /* 2) Masquer l'ancien onglet "Comptes rendus" (tab id 'rapports') */
+  try{
+    var _canView = window.canViewTab;
+    window.canViewTab = function(tab){ if(tab === 'rapports') return false; return _canView ? _canView.apply(this, arguments) : true; };
+  }catch(e){}
+  function cards(arr){
+    if(!arr || !arr.length) return '<p style="opacity:.55;margin:6px 0 2px">Rien pour le moment.</p>';
+    try{ return arr.map(function(r){ return window.rapCardHtml(r); }).join(''); }
+    catch(e){ return '<p style="opacity:.55">Affichage indisponible.</p>'; }
+  }
+  function buildPanel(){
+    var all=[], mine=[], pend=[], canReview=false;
+    try{ all  = window.rapList()||[]; }catch(e){}
+    try{ mine = window.rapMine()||[]; }catch(e){}
+    try{ pend = window.rapPending()||[]; }catch(e){}
+    try{ canReview = !!window.canReviewRapport(); }catch(e){}
+    var pub = all.filter(function(r){ return r && r.published_at; });
+    var h = '';
+    h += '<section id="cr-merge" class="panel" style="margin-top:22px">';
+    h +=   '<div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">';
+    h +=     '<h2 style="margin:0">Comptes rendus</h2>';
+    h +=     '<button type="button" class="btn btn-primary" onclick="openRapportModal()">Rediger un compte rendu</button>';
+    h +=   '</div>';
+    h +=   '<div class="panel-body">';
+    h +=     '<p style="opacity:.6;margin:0 0 10px">Redaction ouverte a tous les membres connectes. Relu par un officier avant publication.</p>';
+    if(canReview){ h += '<h3 style="margin:16px 0 6px">A valider</h3>' + cards(pend); }
+    h +=     '<h3 style="margin:16px 0 6px">Mes comptes rendus</h3>' + cards(mine);
+    h +=     '<h3 style="margin:16px 0 6px">Publies</h3>' + cards(pub);
+    h +=   '</div></section>';
+    return h;
+  }
+  function injectCR(){ var host=document.getElementById('dashMain'); if(!host) return; var old=document.getElementById('cr-merge'); if(old) old.remove(); host.insertAdjacentHTML('beforeend', buildPanel()); }
+  function onReports(){ injectCR(); try{ var p = window.rapRefresh && window.rapRefresh(); if(p && p.then) p.then(function(){ injectCR(); }).catch(function(){}); }catch(e){} }
+  /* 3) Rediriger 'rapports' -> 'reports' et injecter le panneau a l'affichage de l'onglet */
+  var _dashTab = window.dashTab;
+  window.dashTab = function(id){ if(id === 'rapports') id = 'reports'; var ret = _dashTab ? _dashTab.apply(this, [id].concat([].slice.call(arguments,1))) : undefined; if(id === 'reports'){ try{ onReports(); }catch(e){} } return ret; };
+  /* 4) Rafraichir la nav pour retirer l'onglet des maintenant */
+  try{ window.renderNav && window.renderNav(); }catch(e){}
+  /* 5) Si on est deja sur l'onglet Rapports au chargement, injecter tout de suite */
+  try{ if(document.getElementById('repBody')) onReports(); }catch(e){}
+})();
