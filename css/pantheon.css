@@ -159,3 +159,26 @@ html.glass-on .pan-plaque{background:linear-gradient(135deg,rgba(232,185,35,.08)
   .pan-plaque{animation:none}
   .pan-plaque:hover{transform:none}
 }
+
+
+/* ===== Personnalisation DA : titres a contour multicolore net + fond lumineux (2026-12-09) ===== */
+.view h1, .view h2, .view h3,
+.view .hero h1, .view .hero h1 em{
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  background:none !important;
+  -webkit-text-stroke:0 !important;
+  filter:none !important;
+  text-shadow:1.60px 0.00px 0 #ff2d55,2.60px 0.00px 0 #ff2d55,3.60px 0.00px 0 #ff2d55,1.55px 0.41px 0 #ff7a00,2.51px 0.67px 0 #ff7a00,3.48px 0.93px 0 #ff7a00,1.39px 0.80px 0 #ffd60a,2.25px 1.30px 0 #ffd60a,3.12px 1.80px 0 #ffd60a,1.13px 1.13px 0 #34c759,1.84px 1.84px 0 #34c759,2.55px 2.55px 0 #34c759,0.80px 1.39px 0 #00e0fb,1.30px 2.25px 0 #00e0fb,1.80px 3.12px 0 #00e0fb,0.41px 1.55px 0 #0a84ff,0.67px 2.51px 0 #0a84ff,0.93px 3.48px 0 #0a84ff,0.00px 1.60px 0 #7b5cff,0.00px 2.60px 0 #7b5cff,0.00px 3.60px 0 #7b5cff,-0.41px 1.55px 0 #ff2fb0,-0.67px 2.51px 0 #ff2fb0,-0.93px 3.48px 0 #ff2fb0,-0.80px 1.39px 0 #ff2d55,-1.30px 2.25px 0 #ff2d55,-1.80px 3.12px 0 #ff2d55,-1.13px 1.13px 0 #ff7a00,-1.84px 1.84px 0 #ff7a00,-2.55px 2.55px 0 #ff7a00,-1.39px 0.80px 0 #ffd60a,-2.25px 1.30px 0 #ffd60a,-3.12px 1.80px 0 #ffd60a,-1.55px 0.41px 0 #34c759,-2.51px 0.67px 0 #34c759,-3.48px 0.93px 0 #34c759,-1.60px 0.00px 0 #00e0fb,-2.60px 0.00px 0 #00e0fb,-3.60px 0.00px 0 #00e0fb,-1.55px -0.41px 0 #0a84ff,-2.51px -0.67px 0 #0a84ff,-3.48px -0.93px 0 #0a84ff,-1.39px -0.80px 0 #7b5cff,-2.25px -1.30px 0 #7b5cff,-3.12px -1.80px 0 #7b5cff,-1.13px -1.13px 0 #ff2fb0,-1.84px -1.84px 0 #ff2fb0,-2.55px -2.55px 0 #ff2fb0,-0.80px -1.39px 0 #ff2d55,-1.30px -2.25px 0 #ff2d55,-1.80px -3.12px 0 #ff2d55,-0.41px -1.55px 0 #ff7a00,-0.67px -2.51px 0 #ff7a00,-0.93px -3.48px 0 #ff7a00,-0.00px -1.60px 0 #ffd60a,-0.00px -2.60px 0 #ffd60a,-0.00px -3.60px 0 #ffd60a,0.41px -1.55px 0 #34c759,0.67px -2.51px 0 #34c759,0.93px -3.48px 0 #34c759,0.80px -1.39px 0 #00e0fb,1.30px -2.25px 0 #00e0fb,1.80px -3.12px 0 #00e0fb,1.13px -1.13px 0 #0a84ff,1.84px -1.84px 0 #0a84ff,2.55px -2.55px 0 #0a84ff,1.39px -0.80px 0 #7b5cff,2.25px -1.30px 0 #7b5cff,3.12px -1.80px 0 #7b5cff,1.55px -0.41px 0 #ff2fb0,2.51px -0.67px 0 #ff2fb0,3.48px -0.93px 0 #ff2fb0 !important;
+}
+.view .hero h1 em::before{ content:none !important; display:none !important; }
+body{
+  background:
+    radial-gradient(1100px 780px at 88% -6%, rgba(255,194,51,.30), transparent 56%),
+    radial-gradient(900px 720px at 100% 44%, rgba(255,80,100,.24), transparent 55%),
+    radial-gradient(1000px 900px at -8% 96%, rgba(52,217,138,.24), transparent 55%),
+    radial-gradient(820px 720px at 18% 115%, rgba(61,123,255,.22), transparent 55%),
+    radial-gradient(760px 640px at 52% 40%, rgba(108,239,255,.14), transparent 60%),
+    linear-gradient(158deg,#121834 0%,#090c12 48%,#07090d 100%) !important;
+  background-attachment:fixed !important;
+}
