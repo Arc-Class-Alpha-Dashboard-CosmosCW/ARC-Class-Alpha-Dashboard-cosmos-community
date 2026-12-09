@@ -164,8 +164,8 @@ html.glass-on .pan-plaque{background:linear-gradient(135deg,rgba(232,185,35,.08)
 /* ===== Personnalisation DA : titres a contour multicolore net + fond lumineux (2026-12-09) ===== */
 .view h1, .view h2, .view h3,
 .view .hero h1, .view .hero h1 em{
-  color:#ffffff !important;
-  -webkit-text-fill-color:#ffffff !important;
+  color:#000000 !important;
+  -webkit-text-fill-color:#000000 !important;
   background:none !important;
   -webkit-text-stroke:0 !important;
   filter:none !important;
