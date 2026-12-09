@@ -674,3 +674,68 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#us
   /* 5) Si on est deja sur l'onglet Rapports au chargement, injecter tout de suite */
   try{ if(document.getElementById('repBody')) onReports(); }catch(e){}
 })();
+
+
+/* === Connexion Discord (role Amiraute) : bouton + retour OAuth === */
+(function(){
+  if(window.__discordLoginInstalled) return;
+  window.__discordLoginInstalled = true;
+  var FN = 'https://lfstfiwjwynkvpvlwvxn.supabase.co/functions/v1/discord-connect';
+  var DATA = 'https://arc-class-alpha-dashboard-cosmoscw.github.io/ARC-Class-Alpha-Dashboard-cosmos-community/js/data.js';
+  var ANON = null;
+  function toast(msg){
+    try{ var t=document.createElement('div'); t.textContent=msg;
+      t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#141a2e;color:#fff;border:1px solid #5865F2;padding:12px 18px;border-radius:10px;z-index:99999;font-family:inherit;max-width:90%;box-shadow:0 10px 34px rgba(0,0,0,.55)';
+      document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 6000);
+    }catch(e){ try{ console.log(msg); }catch(_){} }
+  }
+  function getAnon(){
+    if(ANON !== null) return Promise.resolve(ANON);
+    return fetch(DATA + '?cb=' + Date.now()).then(function(r){ return r.text(); }).then(function(t){
+      var m = t.match(/eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+/);
+      ANON = m ? m[0] : ''; return ANON;
+    }).catch(function(){ ANON=''; return ANON; });
+  }
+  function fnFetch(qs){
+    return getAnon().then(function(key){
+      var h = key ? { apikey:key, Authorization:'Bearer '+key } : {};
+      return fetch(FN + qs, { headers:h }).then(function(r){ return r.json(); });
+    });
+  }
+  window.discordLogin = function(){
+    toast('Connexion Discord...');
+    fnFetch('?action=login').then(function(res){
+      if(res && res.ok && res.url){ location.href = res.url; }
+      else { toast((res && res.error) || 'Connexion Discord indisponible.'); }
+    }).catch(function(e){ toast('Erreur Discord : ' + e.message); });
+  };
+  function handleReturn(){
+    var p; try{ p = new URLSearchParams(location.search); }catch(e){ return; }
+    var code = p.get('code'); if(!code) return;
+    toast('Verification du role Discord...');
+    fnFetch('?action=verify&code=' + encodeURIComponent(code)).then(function(res){
+      try{ history.replaceState(null, '', location.pathname); }catch(e){}
+      if(res && res.ok && res.user_hash){
+        try{ window.steamApplyAccount({ user_hash:res.user_hash, pass_hash:res.pass_hash, display:res.display, role:res.role }); }
+        catch(e){ toast('Connexion impossible : ' + e.message); }
+      } else { toast((res && res.error) || 'Connexion Discord refusee.'); }
+    }).catch(function(e){ toast('Erreur Discord : ' + e.message); });
+  }
+  function injectBtn(){
+    var bs = [].slice.call(document.querySelectorAll('button'));
+    for(var i=0;i<bs.length;i++){ var b = bs[i];
+      if(/Se connecter avec Steam/i.test(b.textContent||'') && !b.__dcAdded){
+        b.__dcAdded = true;
+        var d = document.createElement('button'); d.type='button';
+        d.textContent = 'Se connecter avec Discord'; d.className = b.className;
+        d.style.marginTop='10px'; d.style.background='#5865F2'; d.style.borderColor='#5865F2'; d.style.color='#fff';
+        d.addEventListener('click', function(){ window.discordLogin(); });
+        if(b.parentNode) b.parentNode.insertBefore(d, b.nextSibling);
+      }
+    }
+  }
+  try{ var mo = new MutationObserver(function(){ injectBtn(); }); mo.observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
+  function onReady(){ setTimeout(injectBtn, 600); setTimeout(handleReturn, 500); }
+  if(document.readyState !== 'loading') onReady();
+  else document.addEventListener('DOMContentLoaded', onReady);
+})();
