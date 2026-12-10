@@ -1,4 +1,4 @@
-/* (c) 2026 nepko, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
+/* (c) 2026 sardine, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
 /* ARC ALPHA - Module journal. */
 function renderJournal(){
   const tbody=document.getElementById("journalBody");if(!tbody)return;
