@@ -1,4 +1,4 @@
-/* (c) 2026 nepko, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
+/* (c) 2026 sardine, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
 /* ARC ALPHA - Module debug. */
 const MANUAL_TESTS=[
   {id:"entrainements-base",v:1,date:"2026-09-23",zone:"Entraînements",titre:"L'enregistrement arrive bien en base",
