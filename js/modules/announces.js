@@ -1,4 +1,4 @@
-/* (c) 2026 nepko, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
+/* (c) 2026 sardine, ARC Alpha. Tous droits réservés. Copie et réutilisation interdites sans l'accord du propriétaire. */
 /* ARC ALPHA - Module announces. */
 function openAnnounceModal(){
   const _f=document.getElementById("anDiscordField");
