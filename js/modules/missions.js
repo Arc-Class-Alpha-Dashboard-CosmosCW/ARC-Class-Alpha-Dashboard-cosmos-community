@@ -495,17 +495,12 @@ async function misChargerDepart(){
    seul message même si plusieurs personnes sont connectées. */
 const MIS_PING_ROLE="1054864224242913330";
 const MIS_ANNONCE_HEURE=9;
-const MIS_LIEN_DEFAUT="https://arc-alpha-cosmos.github.io/Arc-Alpha-Dashboard/";
+const MIS_LIEN_DEFAUT="https://arc-class-alpha-dashboard-cosmoscw.github.io/ARC-Class-Alpha-Dashboard-cosmos-community/";
 
 /* Le lien envoyé sur Discord. Il porte le repère de l'onglet, pour tomber
    sur les missions et pas sur l'accueil public. */
 function misLien(){
-  let base=MIS_LIEN_DEFAUT;
-  try{
-    if(location.protocol==="http:"||location.protocol==="https:")
-      base=location.origin+location.pathname.replace(/index\.html?$/i,"").replace(/\/refonte\/$/,"/");
-  }catch(e){}
-  return base.replace(/#.*$/,"")+"#missions";
+  return MIS_LIEN_DEFAUT.replace(/#.*$/,"")+"#missions";
 }
 
 /* Qui peut déclencher l'envoi : le niveau que la base acceptera de toute
