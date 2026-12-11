@@ -105,13 +105,11 @@ function rapIsMine(r){
 function rapMine(){ return rapList().filter(rapIsMine); }
 function rapPending(){ return rapList().filter(r=>rapStatut(r)==="en_attente"); }
 
-/* Rédaction : réservée aux grades qui doivent un rapport hebdomadaire. */
+/* Rédaction : ouverte à tout compte connecté, sauf blacklist (brs). */
 function canWriteRapport(){
   if(!Auth.ok())return false;
   if(session.role==="brs")return false;
-  if(session.role==="admin")return true;
-  const g=getSessionGrade();
-  return !!g&&REPORT_EXEMPT.indexOf(g)===-1;
+  return true;
 }
 /* Validation : officier CPT+ ET porteur de la tâche « Gérer les rapports ». */
 function canReviewRapport(){
@@ -260,7 +258,7 @@ async function rapPieceFichier(input){
 }
 
 function openRapportModal(fromId){
-  if(!canWriteRapport()){toast("La rédaction est réservée aux grades CT à LTN","error");return;}
+  if(!canWriteRapport()){toast("Ton compte est en lecture seule","error");return;}
   const src=fromId?rapById(fromId):null;
   const sel=document.getElementById("rapType");
   if(sel)sel.innerHTML=RAP_TYPES.map(t=>
@@ -290,7 +288,7 @@ async function saveRapport(){
   const er=document.getElementById("rapErr");
   const fail=(m)=>{if(er){er.textContent=m;er.style.display="block";}};
   if(er)er.style.display="none";
-  if(!canWriteRapport()){fail("La rédaction est réservée aux grades CT à LTN.");return;}
+  if(!canWriteRapport()){fail("Ton compte est en lecture seule.");return;}
   const titre=(document.getElementById("rapTitre").value||"").trim();
   const type=document.getElementById("rapType").value||"Autre";
   const contenu=(document.getElementById("rapContenu").value||"").trim();
@@ -302,7 +300,7 @@ async function saveRapport(){
   const res=await rapRpc("arc_rapport_submit",
     {p_titre:titre.slice(0,RAP_TITRE_MAX),p_type:type,p_contenu:contenu,p_week:wk,
      p_pieces:pieces.length?pieces:null});
-  if(res.failed){fail("La base a refusé l'envoi : ton grade ne permet peut-être pas la rédaction.");return;}
+  if(res.failed){fail("La base a refusé l'envoi.");return;}
   let row=null;
   if(res.ok){
     if(!res.data||res.data.ok!==true){fail("La base a refusé l'envoi.");return;}
