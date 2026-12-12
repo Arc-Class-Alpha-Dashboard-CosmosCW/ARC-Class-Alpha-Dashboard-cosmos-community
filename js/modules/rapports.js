@@ -300,7 +300,7 @@ async function saveRapport(){
   const res=await rapRpc("arc_rapport_submit",
     {p_titre:titre.slice(0,RAP_TITRE_MAX),p_type:type,p_contenu:contenu,p_week:wk,
      p_pieces:pieces.length?pieces:null});
-  if(res.failed){fail("La base a refusé l'envoi.");return;}
+  if(res.failed){fail(res.message||"La base a refusé l'envoi.");return;}
   let row=null;
   if(res.ok){
     if(!res.data||res.data.ok!==true){fail("La base a refusé l'envoi.");return;}
