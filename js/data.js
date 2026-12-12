@@ -218,7 +218,7 @@ async function supaRpc(fn,args){
     const r=await fetch(`${SUPA_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:sh(),body:JSON.stringify(args||{})});
     const txt=await r.text();
     if(r.status===404||/PGRST202|Could not find the function/i.test(txt))return{missing:true};
-    if(!r.ok){console.warn("rpc "+fn,r.status,txt);return{failed:true,status:r.status};}
+    if(!r.ok){console.warn("rpc "+fn,r.status,txt);var _em="";try{var _ej=JSON.parse(txt);_em=(_ej&&(_ej.message||_ej.msg||_ej.error_description||_ej.error))||"";}catch(_e){}return{failed:true,status:r.status,message:_em};}
     let d=null;try{d=txt?JSON.parse(txt):null;}catch(e){}
     return{ok:true,data:d};
   }catch(e){console.warn("rpc "+fn,e);return{failed:true};}
