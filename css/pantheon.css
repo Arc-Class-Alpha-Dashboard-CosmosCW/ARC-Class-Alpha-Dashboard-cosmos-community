@@ -180,11 +180,9 @@ h1, h2, h3, h4, h5, h6,
 .view .hero h1 em::before{ content:none !important; display:none !important; }
 body{
   background:
-    radial-gradient(1100px 780px at 88% -6%, rgba(255,194,51,.30), transparent 56%),
-    radial-gradient(900px 720px at 100% 44%, rgba(255,80,100,.24), transparent 55%),
-    radial-gradient(1000px 900px at -8% 96%, rgba(52,217,138,.24), transparent 55%),
-    radial-gradient(820px 720px at 18% 115%, rgba(61,123,255,.22), transparent 55%),
-    radial-gradient(760px 640px at 52% 40%, rgba(108,239,255,.14), transparent 60%),
-    linear-gradient(158deg,#121834 0%,#090c12 48%,#07090d 100%) !important;
+    radial-gradient(1100px 760px at 10% -14%, rgba(34,211,238,.22), transparent 60%),
+    radial-gradient(1000px 820px at 104% -8%, rgba(129,140,248,.18), transparent 56%),
+    radial-gradient(1200px 900px at 50% 122%, rgba(45,212,191,.12), transparent 62%),
+    linear-gradient(180deg,#060b18 0%,#030711 55%,#01040a 100%) !important;
   background-attachment:fixed !important;
 }
