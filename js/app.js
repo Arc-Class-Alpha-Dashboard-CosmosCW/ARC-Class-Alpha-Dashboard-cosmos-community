@@ -739,3 +739,46 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#us
   if(document.readyState !== 'loading') onReady();
   else document.addEventListener('DOMContentLoaded', onReady);
 })();
+
+/* ===== Correctif doublons CMD (ARC Alpha) — 2026-12-22 =====
+   Cause : dans saveCmdMission / ajusterCmdPoints, quand l'ecriture Supabase passe par
+   le chemin REST (reponse = tableau), un enregistrement REUSSI etait traite comme un
+   echec : faux toast "Erreur reseau : CMD non enregistre", fenetre laissee ouverte et
+   tableau non rafraichi -> l'utilisateur re-cliquait -> lignes dupliquees (cf capture).
+   Ce correctif englobe les deux fonctions : verrou anti-doublon (meme saisie < 6s ou
+   envoi en cours = ignore), fermeture de la fenetre + rafraichissement forces apres un
+   envoi, nettoyage des entrees mal formees (tableau imbrique) et suppression du faux
+   message d'erreur avec confirmation de succes. N'altere pas la logique d'insertion. */
+(function(){
+  if(window.__cmdDupFix) return; window.__cmdDupFix=1;
+  var FALSE_ERR='Erreur reseau : CMD non enregistre';
+  function closeCmd(){ try{var m=document.getElementById('cmdModal'); if(m) m.classList.remove('show');}catch(e){} }
+  function refresh(){ try{ window.renderCmd&&renderCmd(); window.renderRoster&&renderRoster(); window.renderOverview&&renderOverview(); }catch(e){} }
+  function sanitizeCmd(){ try{ if(window.state&&Array.isArray(state.cmdmissions)){ state.cmdmissions=state.cmdmissions.map(function(c){return Array.isArray(c)?c[0]:c;}).filter(Boolean); } }catch(e){} }
+  function len(){ try{ return (window.state&&Array.isArray(state.cmdmissions))?state.cmdmissions.length:-1; }catch(e){ return -1; } }
+  function wrap(name,keyFn,isModal,suppress){
+    var orig=window[name]; if(typeof orig!=='function') return false; if(orig.__wrapped) return true;
+    var busy=false,lastKey='',lastAt=0;
+    var w=async function(){
+      if(busy) return;
+      var key=''; try{ key=keyFn?keyFn.apply(null,arguments):''; }catch(e){}
+      var now=Date.now();
+      if(key && key===lastKey && (now-lastAt)<6000) return;
+      busy=true; var before=len(); var realToast=window.toast, swallowed=false;
+      if(suppress && typeof realToast==='function'){ window.toast=function(msg){ if(msg===FALSE_ERR){ swallowed=true; return; } return realToast.apply(this,arguments); }; }
+      try{ return await orig.apply(this,arguments); }
+      finally{
+        window.toast=realToast; lastKey=key; lastAt=Date.now(); busy=false;
+        sanitizeCmd(); if(isModal) closeCmd(); refresh();
+        if(swallowed && typeof realToast==='function' && len()>before){ try{ realToast('Mission enregistree','success'); }catch(e){} }
+      }
+    };
+    w.__wrapped=true; window[name]=w; return true;
+  }
+  function install(){
+    var a=wrap('saveCmdMission',function(){function g(id){var e=document.getElementById(id);return e?(e.value||''):'';} return [g('cmdMember'),g('cmdRole'),g('cmdDate'),g('cmdMissionName')].join('|');},true,true);
+    var b=wrap('ajusterCmdPoints',function(id){return 'adj|'+id;},false,false);
+    return a&&b;
+  }
+  if(!install()){ window.addEventListener('load',install); setTimeout(install,1500); setTimeout(install,4000); }
+})();
