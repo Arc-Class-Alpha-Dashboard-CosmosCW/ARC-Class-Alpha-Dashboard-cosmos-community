@@ -42,7 +42,7 @@ function openAbsModal(){
   if(!canEdit("absences")){toast("Accès insuffisant","error");return;}
   const sel=document.getElementById("absMember");
   sel.innerHTML=`<option value="">Sélectionner…</option>`+
-    sortMembers(activeMembers()).map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
+    sortMembers(activeMembers()).map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
   const today=new Date().toISOString().slice(0,10);
   document.getElementById("absStart").value=today;document.getElementById("absEnd").value=today;
   document.getElementById("absModal").classList.add("show");

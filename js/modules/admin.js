@@ -45,7 +45,7 @@ function openUserModal(type="member"){
   const nuML=document.getElementById("nuMemberLink");
   if(nuML){
     nuML.innerHTML='<option value="">Aucun lien</option>'+
-      sortMembers(state.members).map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
+      sortMembers(state.members).map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
   }
   const err=document.getElementById("userModalErr");if(err)err.classList.remove("show");
   document.getElementById("userModal").classList.add("show");
@@ -289,7 +289,7 @@ function openEditUser(id){
   const ml=document.getElementById("euMemberLink");
   if(ml){
     ml.innerHTML='<option value="">Aucun lien</option>'+
-      sortMembers(state.members).map(m=>`<option value="${m.id}" ${u.member_id==m.id?"selected":""}>${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
+      sortMembers(state.members).map(m=>`<option value="${esc(m.id)}" ${u.member_id==m.id?"selected":""}>${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
   }
   document.getElementById("euMemberLinkField").style.display=(u.role==="member")?"block":"none";
   document.getElementById("euRole").onchange=function(){

@@ -89,7 +89,7 @@ function openCmdModal(){
   if(!canEdit("cmd")){toast("Réservé aux officiers LT+","error");return;}
   const sel=document.getElementById("cmdMember");
   sel.innerHTML=`<option value="">Sélectionner…</option>`+
-    sortMembers(activeMembers()).map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
+    sortMembers(activeMembers()).map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
   document.getElementById("cmdDate").value=ymdLocal(new Date());
   document.getElementById("cmdModal").classList.add("show");
 }
@@ -159,7 +159,7 @@ function renderCmd(){
   tbody.innerHTML=state.cmdmissions.map(c=>`<tr>
     <td class="nm">${esc(memberLabel(c.member_id,c.member_name))}</td>
     <td><span style="font-family:var(--fm);font-size:.74rem;color:${cmdEstAjust(c)?"var(--or)":(c.points===1?"var(--ac)":"var(--vi)")}">${esc(c.role)||"Chef"}</span></td>
-    <td style="font-family:var(--fm);font-size:.82rem;color:${cmdEstAjust(c)?"var(--or)":"var(--ac)"}">${cmdEstAjust(c)?esc(cmdSigne(c.points)):(c.points||"-")}</td>
+    <td style="font-family:var(--fm);font-size:.82rem;color:${cmdEstAjust(c)?"var(--or)":"var(--ac)"}">${cmdEstAjust(c)?esc(cmdSigne(c.points)):esc(c.points||"-")}</td>
     <td style="color:var(--tx2);font-size:.82rem">${esc(c.mission_name)||"-"}</td>
     <td class="mono-dm">${fmtDate(c.date||c.created_at)}</td>
     <td class="ta-r">${cmdEditable?`<button class="icon-btn del" onclick="deleteCmdMission('${escJs(c.id)}')" title="Supprimer" aria-label="Supprimer">
