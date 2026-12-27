@@ -158,6 +158,7 @@ async function doLogin(){
 
 function doLogout(){
   try{ownerForget();}catch(e){}
+  try{steamForgetAccounts();}catch(e){}
   Auth.destroy();
   stopChat();
   closeModal("accountModal");updateNavUI();nav("home");toast("Déconnecté","info");

@@ -10,6 +10,8 @@ const STEAM_ACC_KEY = "arcSteamAccounts";
 
 function steamSaveAccounts(list){ try{ localStorage.setItem(STEAM_ACC_KEY, JSON.stringify(list || [])); }catch(e){} }
 function steamGetAccounts(){ try{ return JSON.parse(localStorage.getItem(STEAM_ACC_KEY) || "[]"); }catch(e){ return []; } }
+// a la deconnexion : la liste contient les empreintes des comptes relies, elle ne doit pas rester dans le navigateur
+function steamForgetAccounts(){ try{ localStorage.removeItem(STEAM_ACC_KEY); }catch(e){} try{ steamInjectSwitchBtn(); }catch(e){} }
 
 async function steamLogin(){
   try{
@@ -17,7 +19,7 @@ async function steamLogin(){
     const r = await fetch(STEAM_ACC_FN + "?action=authurl&return=" + encodeURIComponent(ret),
       { headers:{ apikey:SUPA_KEY, Authorization:"Bearer " + SUPA_KEY } });
     const j = await r.json();
-    if(j && j.ok && j.url){ location.href = j.url; return; }
+    if(j && j.ok && steamUrlOk(j.url)){ location.href = j.url; return; }
     try{ toast((j && j.error) || "Service Steam indisponible", "error"); }catch(e){}
   }catch(e){ try{ toast("Service Steam indisponible", "error"); }catch(_){} }
 }

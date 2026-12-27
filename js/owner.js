@@ -79,9 +79,16 @@ async function ownerWrite(op,table,data,match){
   return{done:false};
 }
 
+/* La connexion Steam ne part que vers Steam, quelle que soit l'adresse
+   renvoyee par la fonction serveur. */
+function steamUrlOk(raw){
+  try{ const u=new URL(raw); return u.protocol==="https:"&&u.hostname==="steamcommunity.com"; }
+  catch(e){ return false; }
+}
+
 async function ownerStartSteam(){
   const r=await ownerFetch("authurl");
-  if(r&&r.url){ location.href=r.url; }
+  if(r&&steamUrlOk(r.url)){ location.href=r.url; }
   else { try{toast("Service proprietaire indisponible","error");}catch(e){} }
 }
 
