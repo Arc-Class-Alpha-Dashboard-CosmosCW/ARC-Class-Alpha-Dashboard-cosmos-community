@@ -141,6 +141,9 @@ function renderAdmin(){
   if(canManageUsers())renderUsers();
 }
 
+/* Longueur minimale d'un mot de passe choisi ou attribué depuis le site. */
+const PASS_MIN=8;
+
 async function saveUser(){
   if(!canManageUsers()){toast("Accès insuffisant","error");return;}
   const user=document.getElementById("nuUser").value.trim();
@@ -151,7 +154,7 @@ async function saveUser(){
   const err=document.getElementById("userModalErr");
   if(!user||!pass){toast("Remplis tous les champs","error");return;}
   if(pass!==passConf){err.textContent="Les mots de passe ne correspondent pas";err.classList.add("show");return;}
-  if(pass.length<3){toast("Mot de passe trop court","error");return;}
+  if(pass.length<PASS_MIN){toast(`Mot de passe trop court (${PASS_MIN} caractères min)`,"error");return;}
   const uh=cyrb53(user),ph=cyrb53(pass);
   if(state.users.find(u=>u.display===user||u.user_hash===uh)){
     err.textContent=`L'identifiant "${user}" existe déjà`;err.classList.add("show");return;
@@ -214,7 +217,7 @@ async function saveProfileEdit(){
      passe actuel n'est demandé pour modifier son propre profil. */
 
   if(newPass){
-    if(newPass.length<3){showErr("Le nouveau mot de passe est trop court (3 caractères min).");return;}
+    if(newPass.length<PASS_MIN){showErr(`Le nouveau mot de passe est trop court (${PASS_MIN} caractères min).`);return;}
     if(newPass!==newPassConf){showErr("Les nouveaux mots de passe ne correspondent pas.");return;}
   }
 
@@ -330,7 +333,7 @@ async function saveEditUser(){
   }
 
   if(newPass){
-    if(newPass.length<3){showErr("Le mot de passe est trop court (3 caractères min).");return;}
+    if(newPass.length<PASS_MIN){showErr(`Le mot de passe est trop court (${PASS_MIN} caractères min).`);return;}
     updates.pass_hash=cyrb53(newPass);
   }
 
@@ -461,8 +464,12 @@ function openResetTicket(ticketId){
 }
 
 function generateTempPassword(){
-  const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let p="";for(let i=0;i<8;i++)p+=chars[Math.floor(Math.random()*chars.length)];
+  /* 32 caractères sans ambiguïté à la lecture (ni 0/O, ni 1/I). Tirage par le
+     générateur du navigateur : Math.random() n'est pas fait pour un secret.
+     256 étant un multiple de 32, le modulo ne favorise aucun caractère. */
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const alea=crypto.getRandomValues(new Uint8Array(12));
+  let p="";for(let i=0;i<alea.length;i++)p+=chars[alea[i]%chars.length];
   document.getElementById("rtNewPass").value=p;
   document.getElementById("rtNewPass").type="text";
 }
@@ -474,7 +481,7 @@ async function confirmResetTicket(){
   const t=(state.tickets||[]).find(x=>x.id==ticketId);
   if(!t){err.textContent="Ticket introuvable.";err.style.display="block";return;}
   const newPass=document.getElementById("rtNewPass").value.trim();
-  if(newPass.length<3){err.textContent="Le mot de passe doit faire au moins 3 caractères.";err.style.display="block";return;}
+  if(newPass.length<PASS_MIN){err.textContent=`Le mot de passe doit faire au moins ${PASS_MIN} caractères.`;err.style.display="block";return;}
 
   const acc=findUserByIdent(t.user_ident);
   if(!acc){err.textContent="Compte introuvable côté serveur.";err.style.display="block";return;}
