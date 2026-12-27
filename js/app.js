@@ -243,7 +243,7 @@ async function toggleRec(){
 
 function applyNow(){
   if(!state.recOpen){toast("Recrutement fermé","error");return;}
-  window.open("https://docs.google.com/forms/d/e/1FAIpQLSc8kJahEjC6zjjd52mgFRXS9XUUp1mwOzY0CVf4fH6-XHVw9g/viewform","_blank");
+  window.open("https://docs.google.com/forms/d/e/1FAIpQLSc8kJahEjC6zjjd52mgFRXS9XUUp1mwOzY0CVf4fH6-XHVw9g/viewform","_blank","noopener");
 }
 
 
