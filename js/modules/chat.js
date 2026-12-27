@@ -187,6 +187,14 @@ async function loadConversation(scrollForce){
    ni de se faire passer pour quelqu'un. Repli direct tant que les
    fonctions ne sont pas installées. ------------------------------ */
 let _dmRpc=null; // null inconnu, true installé, false absent
+/* Empreinte de compte prête à être placée dans un filtre. Elle vient de la
+   base (expéditeur d'un message) : une valeur contenant une parenthèse, une
+   virgule ou un guillemet changerait le sens d'un filtre or=(...), ce qui est
+   gênant pour une lecture et dangereux pour une suppression. On la refuse. */
+function chatHashFiltre(h){
+  const s=String(h==null?"":h);
+  return (!s||/[(),"\\]/.test(s))?null:encodeURIComponent(s);
+}
 async function chatMine(){
   if(_dmRpc!==false){
     const pr=(typeof Auth!=="undefined"&&Auth.proof)?Auth.proof():null;
@@ -196,7 +204,9 @@ async function chatMine(){
       else{_dmRpc=true;return (r.ok&&Array.isArray(r.data))?r.data:(r.ok?[]:null);}
     }
   }
-  return await supaGet(T.messages,`or=(from_hash.eq.${session.userHash},to_hash.eq.${session.userHash})&order=created_at.desc&limit=400`);
+  const me=chatHashFiltre(session.userHash);
+  if(!me)return null;
+  return await supaGet(T.messages,`or=(from_hash.eq.${me},to_hash.eq.${me})&order=created_at.desc&limit=400`);
 }
 async function chatSend(toHash,toName,content){
   if(_dmRpc!==false){
@@ -220,7 +230,9 @@ async function chatMarkRead(other){
       _dmRpc=false;
     }
   }
-  await supaPatch(T.messages,`to_hash=eq.${session.userHash}&from_hash=eq.${other}&read=eq.false`,{read:true});
+  const me=chatHashFiltre(session.userHash),lui=chatHashFiltre(other);
+  if(!me||!lui)return;
+  await supaPatch(T.messages,`to_hash=eq.${me}&from_hash=eq.${lui}&read=eq.false`,{read:true});
 }
 async function sendChatMessage(){
   const inp=document.getElementById("chatInput");
@@ -244,9 +256,10 @@ async function deleteConversation(hash){
     message:`Supprimer tous les messages échangés avec ${other.name} ?\n\nIls disparaîtront aussi chez votre interlocuteur. Cette action est définitive.`,
     okText:"Supprimer",cancelText:"Annuler",danger:true});
   if(!ok)return;
-  const me=session.userHash;
+  const me=chatHashFiltre(session.userHash),lui=chatHashFiltre(hash);
+  if(!me||!lui){toast("Suppression impossible : identifiant de compte invalide","error");return;}
   if(supaOK){
-    const filter=`or=(and(from_hash.eq.${me},to_hash.eq.${hash}),and(from_hash.eq.${hash},to_hash.eq.${me}))`;
+    const filter=`or=(and(from_hash.eq.${me},to_hash.eq.${lui}),and(from_hash.eq.${lui},to_hash.eq.${me}))`;
     const done=await supaDelete(T.messages,filter);
     if(!done){toast("Suppression impossible - réessaie","error");return;}
   }

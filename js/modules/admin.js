@@ -566,7 +566,8 @@ async function openModThread(a,b){
   const thread=document.getElementById("modChatThread");
   thread.innerHTML='<div class="chat-empty">Chargement…</div>';
   document.getElementById("modChatModal").classList.add("show");
-  const msgs=await supaGet(T.messages,`or=(and(from_hash.eq.${a},to_hash.eq.${b}),and(from_hash.eq.${b},to_hash.eq.${a}))&order=created_at.asc&limit=300`);
+  const fa=chatHashFiltre(a),fb=chatHashFiltre(b);
+  const msgs=(fa&&fb)?await supaGet(T.messages,`or=(and(from_hash.eq.${fa},to_hash.eq.${fb}),and(from_hash.eq.${fb},to_hash.eq.${fa}))&order=created_at.asc&limit=300`):[];
   if(msgs===null){thread.innerHTML='<div class="chat-empty">Conversation non lisible : le verrouillage de la base protège les messages privés des membres.</div>';return;}
   if(!msgs.length){thread.innerHTML='<div class="chat-empty">Aucun message.</div>';return;}
   thread.innerHTML='<div class="chat-msgs">'+msgs.map(m=>{
