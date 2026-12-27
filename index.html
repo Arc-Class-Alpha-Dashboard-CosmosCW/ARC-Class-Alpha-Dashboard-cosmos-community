@@ -9,6 +9,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><meta name="author" content="sardine"><meta name="copyright" content="(c) 2026 sardine. Tous droits réservés."><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<!-- Sources autorisées. Les onclick du site imposent 'unsafe-inline' pour les scripts ;
+     le reste limite d'où viennent les scripts et vers où partent les requêtes. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://docs.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://*.supabase.co https://arc-class-alpha-dashboard-cosmoscw.github.io https://discord.com https://discordapp.com https://script.google.com https://script.googleusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>ARC ALPHA - Centre de Commandement</title>
 <link rel="icon" type="image/png" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +25,7 @@
 <script>/* apparence posee avant le premier affichage, pour eviter un flash mat puis verre */
 try{var _lk=JSON.parse(localStorage.getItem("arcui_look")||'"glass"');var _rt=window.matchMedia&&matchMedia("(prefers-reduced-transparency: reduce)").matches;
 if(_lk!=="mat"&&!_rt)document.documentElement.classList.add("glass-on");}catch(e){document.documentElement.classList.add("glass-on");}</script>
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="lg-ambient" aria-hidden="true"></div>
@@ -2496,7 +2499,7 @@ if(_lk!=="mat"&&!_rt)document.documentElement.classList.add("glass-on");}catch(e
     <div><div class="foot-brand"><span class="foot-logo" role="img" aria-label="ARC Alpha"></span><span><b>ARC</b>&nbsp;ALPHA</span></div><p data-e="foot_desc">Unité d'élite de la Grande Armée de la République. Site officiel - Cosmos Community.</p></div>
     <div><h4>Navigation</h4><ul><li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="nav('home')">Accueil</li><li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="nav('about')">L'unité</li><li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="nav('recruitment')">Recrutement</li><li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="nav('dashboard')">Dashboard</li></ul></div>
     <div><h4>Cosmos Community</h4><ul>
-      <li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="window.open('https://discord.gg/TURhQkcb9X','_blank')" style="cursor:pointer;display:flex;align-items:center;gap:.5rem">
+      <li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="window.open('https://discord.gg/TURhQkcb9X','_blank','noopener')" style="cursor:pointer;display:flex;align-items:center;gap:.5rem">
         <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px;color:#5865F2"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028 14.09 14.09 0 001.226-1.994.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
         Discord
       </li>
@@ -2504,7 +2507,7 @@ if(_lk!=="mat"&&!_rt)document.documentElement.classList.add("glass-on");}catch(e
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 10l2-2 2 2M12 8v5"/></svg>
         Garry's Mod
       </li>
-      <li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="window.open('https://sites.google.com/view/clone-wars-rp-cosmos','_blank')" style="cursor:pointer;display:flex;align-items:center;gap:.5rem">
+      <li role="link" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="window.open('https://sites.google.com/view/clone-wars-rp-cosmos','_blank','noopener')" style="cursor:pointer;display:flex;align-items:center;gap:.5rem">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
         Clone Wars RP
       </li>
@@ -2513,33 +2516,33 @@ if(_lk!=="mat"&&!_rt)document.documentElement.classList.add("glass-on");}catch(e
   <div class="foot-bar"><span>// ARC ALPHA - CLASSIFIED OMEGA</span><span><span class="on-dot"></span>OPÉRATIONNEL</span></div>
 </footer>
 <div id="globalTooltip"></div>
-<script src="js/utils.js?v=202612040100"></script>
-<script src="js/data.js?v=202612040100"></script>
+<script src="js/utils.js?v=202612271530"></script>
+<script src="js/data.js?v=202612271530"></script>
 <script src="js/state.js?v=202612040100"></script>
 <script src="js/navigation.js?v=202612040100"></script>
 <script src="js/modules/overview.js?v=202612040100"></script>
-<script src="js/modules/cmd.js?v=202612040100"></script>
+<script src="js/modules/cmd.js?v=202612271530"></script>
 <script src="js/modules/roster.js?v=202612060001"></script>
-<script src="js/modules/troopers.js?v=202612060002"></script>
+<script src="js/modules/troopers.js?v=202612271530"></script>
 <script src="js/modules/formations.js?v=202612040100"></script>
 <script src="js/modules/entrainements.js?v=202612040100"></script>
-<script src="js/modules/blames.js?v=202612040100"></script>
-<script src="js/modules/absences.js?v=202612040100"></script>
+<script src="js/modules/blames.js?v=202612271530"></script>
+<script src="js/modules/absences.js?v=202612271530"></script>
 <script src="js/modules/reports.js?v=202612040100"></script>
-<script src="js/modules/rapports.js?v=202612040100"></script>
+<script src="js/modules/rapports.js?v=202612271530"></script>
 <script src="js/modules/missions.js?v=202612040100"></script>
 <script src="js/modules/announces.js?v=202612040100"></script>
 <script src="js/modules/reglement.js?v=202612040100"></script>
 <script src="js/modules/documents.js?v=202612040100"></script>
 <script src="js/modules/personnages.js?v=202612040100"></script>
-<script src="js/modules/tasks.js?v=202612040100"></script>
+<script src="js/modules/tasks.js?v=202612271530"></script>
 <script src="js/modules/polls.js?v=202612040100"></script>
-<script src="js/modules/chat.js?v=202612040100"></script>
-<script src="js/modules/monespace.js?v=202612040100"></script>
-<script src="js/modules/admin.js?v=202612060003"></script>
+<script src="js/modules/chat.js?v=202612271530"></script>
+<script src="js/modules/monespace.js?v=202612271530"></script>
+<script src="js/modules/admin.js?v=202612271530"></script>
 <script src="js/modules/journal.js?v=202612040100"></script>
 <script src="js/modules/debug.js?v=202612040100"></script>
-<script src="js/modules/discord.js?v=202612040100"></script>
+<script src="js/modules/discord.js?v=202612271530"></script>
 <script src="js/modules/recrutements.js?v=202612060002"></script>
 <script src="js/modules/indian.js?v=202612040100"></script>
 <script src="js/modules/calendrier.js?v=202612040100"></script>
@@ -2547,9 +2550,9 @@ if(_lk!=="mat"&&!_rt)document.documentElement.classList.add("glass-on");}catch(e
 <script src="js/modules/historique.js?v=202612040100"></script>
 <script src="js/modules/pantheon.js?v=202612040100"></script>
 <script src="js/notifications.js?v=202612040100"></script>
-<script src="js/owner.js?v=202612040100"></script>
+<script src="js/owner.js?v=202612271530"></script>
 <script src="js/protection.js?v=202612040100"></script>
-<script src="js/app.js?v=202612221200"></script>
-<script src="js/steam-account.js?v=202612050002"></script>
+<script src="js/app.js?v=202612271530"></script>
+<script src="js/steam-account.js?v=202612271530"></script>
 </body></html>
 

@@ -31,7 +31,7 @@ function openBlameModal(){
   if(!canEdit("blames")){toast("Accès insuffisant","error");return;}
   const s=document.getElementById("bMember");
   s.innerHTML=`<option value="">Sélectionner…</option>`+
-    sortMembers(activeMembers()).map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
+    sortMembers(activeMembers()).map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"}</option>`).join("");
   const r=document.getElementById("bReason");if(r)r.value="";
   updateBlameLevelPreview();
   document.getElementById("blameModal").classList.add("show");

@@ -14,7 +14,7 @@ function renderMonEspace(){
     <div class="me-hero-av" style="--gc:${roleAvColor}">${esc((session.user[0]||'?').toUpperCase())}</div>
     <div>
       <div class="me-hero-name">${esc(session.user)}</div>
-      <div class="me-hero-sub">${me?esc(me.matricule)+' · '+(me.grade||'-'):roleTxt}${me&&me.regiment_rct?` · <span style="color:${REGIMENT_COLORS[me.regiment_rct]||'var(--ac)'}">${esc(me.regiment_rct)}</span>`:''}</div>
+      <div class="me-hero-sub">${me?esc(me.matricule)+' · '+esc(me.grade||'-'):roleTxt}${me&&me.regiment_rct?` · <span style="color:${REGIMENT_COLORS[me.regiment_rct]||'var(--ac)'}">${esc(me.regiment_rct)}</span>`:''}</div>
     </div>
   </div>`;
 
@@ -41,7 +41,7 @@ function renderMonEspace(){
       ?`Un officier t'a dispensé du rapport hebdomadaire${manEx.reason?` : ${esc(manEx.reason)}`:""}.`
       :"À partir du grade de Capitaine, tu es dispensé du rapport hebdomadaire."}</p>`;
   }else if(absExempt){
-    repInner=`<div class="me-badge" style="--c:var(--ac)">Dispensé - absence</div><p class="me-note">Ton absence couvre ${meSt.absEx.days||"au moins la moitié des"} jours de cette semaine : aucun rapport n'est attendu et aucun blâme ne sera appliqué.</p>`;
+    repInner=`<div class="me-badge" style="--c:var(--ac)">Dispensé - absence</div><p class="me-note">Ton absence couvre ${esc(meSt.absEx.days||"au moins la moitié des")} jours de cette semaine : aucun rapport n'est attendu et aucun blâme ne sera appliqué.</p>`;
   }else if(esc_){
     const stageLbl=esc_.blamed?"Blâme appliqué":"Avertissement";
     const col=esc_.blamed?"var(--rd)":esc_.hoursLeft<=12?"var(--or)":"var(--ye)";

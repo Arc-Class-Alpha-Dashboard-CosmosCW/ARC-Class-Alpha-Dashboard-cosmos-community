@@ -35,13 +35,41 @@ function escJs(s){
 const SANI_TAGS=["P","BR","DIV","SPAN","B","STRONG","I","EM","U","S","STRIKE","SUB","SUP",
   "H1","H2","H3","H4","H5","H6","UL","OL","LI","A","BLOCKQUOTE","CODE","PRE","HR",
   "TABLE","THEAD","TBODY","TFOOT","TR","TH","TD","FONT","SMALL","MARK"];
-const SANI_ATTRS=["href","title","colspan","rowspan","align","color","face","size","style","class"];
+const SANI_ATTRS=["href","title","colspan","rowspan","align","color","face","size","style"];
+/* Un style en ligne ne garde que la mise en forme du texte, celle que produit
+   la barre d'outils. Avec position, z-index ou une image de fond, un règlement
+   pourrait recouvrir la page d'un faux écran : ces propriétés ne passent pas.
+   Même raison pour l'attribut class, qui donnait accès aux classes du site
+   (fenêtres modales, bandeaux). Une valeur null accepte tout ce que le
+   navigateur a reconnu pour la propriété, sinon l'expression fait foi. */
+const SANI_LEN=/^\d+(\.\d+)?(px|pt|em|rem|%)$/;
+const SANI_STYLES={
+  "color":null,"background-color":null,"font-weight":null,"font-style":null,
+  "font-family":null,"text-decoration":null,"text-align":null,
+  "font-size":/^(\d+(\.\d+)?(px|pt|em|rem|%)|(xx?-)?(small|large)|medium|smaller|larger)$/,
+  "line-height":/^(normal|\d+(\.\d+)?(px|em|rem|%)?)$/,
+  "margin-left":SANI_LEN,"padding-left":SANI_LEN,"text-indent":SANI_LEN
+};
+function sanitizeStyle(el){
+  const garde=[];
+  try{
+    Object.keys(SANI_STYLES).forEach(p=>{
+      const v=String(el.style.getPropertyValue(p)||"").trim();
+      if(!v||v==="initial"||/url|image|expression|var\s*\(|[\\<>;{}]/i.test(v))return;
+      if(SANI_STYLES[p]&&!SANI_STYLES[p].test(v))return;
+      garde.push(p+":"+v);
+    });
+  }catch(e){}
+  if(garde.length)el.setAttribute("style",garde.join(";"));
+  else el.removeAttribute("style");
+}
 function sanitizeHtml(html){
   const src=String(html==null?"":html);
   if(!src)return"";
   try{
     const doc=new DOMParser().parseFromString("<body>"+src+"</body>","text/html");
     const walk=(node)=>{
+      Array.from(node.childNodes||[]).forEach(n=>{if(n.nodeType===8)n.remove();});
       Array.from(node.children||[]).forEach(el=>{
         if(SANI_TAGS.indexOf(el.tagName)===-1){
           /* balise inconnue : on garde son texte, on jette la balise */
@@ -56,7 +84,7 @@ function sanitizeHtml(html){
             try{ok=["http:","https:","mailto:"].indexOf(new URL(at.value,location.href).protocol)!==-1;}catch(e){}
             if(!ok)el.removeAttribute("href");
           }
-          if(n==="style"&&/expression|javascript:|url\s*\(/i.test(at.value))el.removeAttribute("style");
+          if(n==="style")sanitizeStyle(el);
         });
         walk(el);
       });

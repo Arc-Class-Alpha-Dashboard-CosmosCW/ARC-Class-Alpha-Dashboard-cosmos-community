@@ -45,7 +45,7 @@ function openUserModal(type="member"){
   const nuML=document.getElementById("nuMemberLink");
   if(nuML){
     nuML.innerHTML='<option value="">Aucun lien</option>'+
-      sortMembers(state.members).map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
+      sortMembers(state.members).map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
   }
   const err=document.getElementById("userModalErr");if(err)err.classList.remove("show");
   document.getElementById("userModal").classList.add("show");
@@ -141,6 +141,9 @@ function renderAdmin(){
   if(canManageUsers())renderUsers();
 }
 
+/* Longueur minimale d'un mot de passe choisi ou attribué depuis le site. */
+const PASS_MIN=8;
+
 async function saveUser(){
   if(!canManageUsers()){toast("Accès insuffisant","error");return;}
   const user=document.getElementById("nuUser").value.trim();
@@ -151,7 +154,7 @@ async function saveUser(){
   const err=document.getElementById("userModalErr");
   if(!user||!pass){toast("Remplis tous les champs","error");return;}
   if(pass!==passConf){err.textContent="Les mots de passe ne correspondent pas";err.classList.add("show");return;}
-  if(pass.length<3){toast("Mot de passe trop court","error");return;}
+  if(pass.length<PASS_MIN){toast(`Mot de passe trop court (${PASS_MIN} caractères min)`,"error");return;}
   const uh=cyrb53(user),ph=cyrb53(pass);
   if(state.users.find(u=>u.display===user||u.user_hash===uh)){
     err.textContent=`L'identifiant "${user}" existe déjà`;err.classList.add("show");return;
@@ -214,7 +217,7 @@ async function saveProfileEdit(){
      passe actuel n'est demandé pour modifier son propre profil. */
 
   if(newPass){
-    if(newPass.length<3){showErr("Le nouveau mot de passe est trop court (3 caractères min).");return;}
+    if(newPass.length<PASS_MIN){showErr(`Le nouveau mot de passe est trop court (${PASS_MIN} caractères min).`);return;}
     if(newPass!==newPassConf){showErr("Les nouveaux mots de passe ne correspondent pas.");return;}
   }
 
@@ -289,7 +292,7 @@ function openEditUser(id){
   const ml=document.getElementById("euMemberLink");
   if(ml){
     ml.innerHTML='<option value="">Aucun lien</option>'+
-      sortMembers(state.members).map(m=>`<option value="${m.id}" ${u.member_id==m.id?"selected":""}>${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
+      sortMembers(state.members).map(m=>`<option value="${esc(m.id)}" ${u.member_id==m.id?"selected":""}>${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
   }
   document.getElementById("euMemberLinkField").style.display=(u.role==="member")?"block":"none";
   document.getElementById("euRole").onchange=function(){
@@ -330,7 +333,7 @@ async function saveEditUser(){
   }
 
   if(newPass){
-    if(newPass.length<3){showErr("Le mot de passe est trop court (3 caractères min).");return;}
+    if(newPass.length<PASS_MIN){showErr(`Le mot de passe est trop court (${PASS_MIN} caractères min).`);return;}
     updates.pass_hash=cyrb53(newPass);
   }
 
@@ -461,8 +464,12 @@ function openResetTicket(ticketId){
 }
 
 function generateTempPassword(){
-  const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let p="";for(let i=0;i<8;i++)p+=chars[Math.floor(Math.random()*chars.length)];
+  /* 32 caractères sans ambiguïté à la lecture (ni 0/O, ni 1/I). Tirage par le
+     générateur du navigateur : Math.random() n'est pas fait pour un secret.
+     256 étant un multiple de 32, le modulo ne favorise aucun caractère. */
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const alea=crypto.getRandomValues(new Uint8Array(12));
+  let p="";for(let i=0;i<alea.length;i++)p+=chars[alea[i]%chars.length];
   document.getElementById("rtNewPass").value=p;
   document.getElementById("rtNewPass").type="text";
 }
@@ -474,7 +481,7 @@ async function confirmResetTicket(){
   const t=(state.tickets||[]).find(x=>x.id==ticketId);
   if(!t){err.textContent="Ticket introuvable.";err.style.display="block";return;}
   const newPass=document.getElementById("rtNewPass").value.trim();
-  if(newPass.length<3){err.textContent="Le mot de passe doit faire au moins 3 caractères.";err.style.display="block";return;}
+  if(newPass.length<PASS_MIN){err.textContent=`Le mot de passe doit faire au moins ${PASS_MIN} caractères.`;err.style.display="block";return;}
 
   const acc=findUserByIdent(t.user_ident);
   if(!acc){err.textContent="Compte introuvable côté serveur.";err.style.display="block";return;}
@@ -552,7 +559,7 @@ async function loadModConvList(){
       const na=userMetaByHash(p.a),nb=userMetaByHash(p.b);
       const t=chatSmartTime(p.time);
       const prev=(p.last||"").length>32?(p.last.slice(0,32)+"…"):(p.last||"");
-      return`<tr class="ptr" onclick="openModThread('${escJs(p.a)}','${p.b}')">
+      return`<tr class="ptr" onclick="openModThread('${escJs(p.a)}','${escJs(p.b)}')">
         <td style="font-weight:600">${esc(na.name)} <span class="c-dm">↔</span> ${esc(nb.name)}</td>
         <td style="color:var(--tx2);font-size:.82rem">${esc(prev)}<div style="font-family:var(--fm);font-size:.74rem;color:var(--dm);margin-top:.15rem">${t}</div></td>
         <td style="text-align:right;font-family:var(--fm);color:var(--dm)">${p.count}</td>
@@ -566,7 +573,8 @@ async function openModThread(a,b){
   const thread=document.getElementById("modChatThread");
   thread.innerHTML='<div class="chat-empty">Chargement…</div>';
   document.getElementById("modChatModal").classList.add("show");
-  const msgs=await supaGet(T.messages,`or=(and(from_hash.eq.${a},to_hash.eq.${b}),and(from_hash.eq.${b},to_hash.eq.${a}))&order=created_at.asc&limit=300`);
+  const fa=chatHashFiltre(a),fb=chatHashFiltre(b);
+  const msgs=(fa&&fb)?await supaGet(T.messages,`or=(and(from_hash.eq.${fa},to_hash.eq.${fb}),and(from_hash.eq.${fb},to_hash.eq.${fa}))&order=created_at.asc&limit=300`):[];
   if(msgs===null){thread.innerHTML='<div class="chat-empty">Conversation non lisible : le verrouillage de la base protège les messages privés des membres.</div>';return;}
   if(!msgs.length){thread.innerHTML='<div class="chat-empty">Aucun message.</div>';return;}
   thread.innerHTML='<div class="chat-msgs">'+msgs.map(m=>{

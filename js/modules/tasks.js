@@ -14,7 +14,7 @@ function openTaskModal(){
   const sel=document.getElementById("taskAssignee");
   const officers=sortMembers(activeMembers()).filter(m=>(GRADE_LEVEL[m.grade]||0)>=3);
   sel.innerHTML='<option value="">Sélectionner…</option>'+
-    officers.map(m=>`<option value="${m.id}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
+    officers.map(m=>`<option value="${esc(m.id)}">${esc(m.matricule)} - ${esc(m.nom)||"?"} (${esc(m.grade)})</option>`).join("");
   document.getElementById("taskModal").classList.add("show");
 }
 async function saveTask(){
