@@ -74,6 +74,10 @@ async function discordSend(url,payload,applyIdentity){
   if(!url) return false;
   try{
     if(applyIdentity!==false) discordIdentity(payload);
+    /* Sans consigne explicite, Discord interprète @everyone, @here et les
+       mentions présentes dans le texte (nom d'un membre, titre d'une annonce).
+       Les envois qui veulent prévenir un rôle le déclarent eux-mêmes. */
+    if(!payload.allowed_mentions) payload.allowed_mentions={parse:[]};
     const r=await fetch(url,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
