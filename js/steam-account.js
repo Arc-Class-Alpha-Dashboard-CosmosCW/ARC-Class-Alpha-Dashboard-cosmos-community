@@ -58,7 +58,7 @@ function steamShowChooser(list, opts){
     b.onmouseover = function(){ b.style.borderColor = "var(--ac,#48c7e0)"; };
     b.onmouseout = function(){ b.style.borderColor = "rgba(120,200,220,.3)"; };
     const role = (acc.role && acc.role !== "member") ? acc.role : "";
-    b.innerHTML = "<span>" + (acc.display || "Compte") + "</span><span style='opacity:.6;font-size:.72rem;text-transform:uppercase'>" + role + "</span>";
+    b.innerHTML = "<span>" + esc(acc.display || "Compte") + "</span><span style='opacity:.6;font-size:.72rem;text-transform:uppercase'>" + esc(role) + "</span>";
     b.onclick = function(){ steamCloseChooser(); steamApplyAccount(acc); };
     box.appendChild(b);
   });

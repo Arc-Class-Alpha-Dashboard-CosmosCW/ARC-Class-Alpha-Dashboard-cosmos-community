@@ -552,7 +552,7 @@ async function loadModConvList(){
       const na=userMetaByHash(p.a),nb=userMetaByHash(p.b);
       const t=chatSmartTime(p.time);
       const prev=(p.last||"").length>32?(p.last.slice(0,32)+"…"):(p.last||"");
-      return`<tr class="ptr" onclick="openModThread('${escJs(p.a)}','${p.b}')">
+      return`<tr class="ptr" onclick="openModThread('${escJs(p.a)}','${escJs(p.b)}')">
         <td style="font-weight:600">${esc(na.name)} <span class="c-dm">↔</span> ${esc(nb.name)}</td>
         <td style="color:var(--tx2);font-size:.82rem">${esc(prev)}<div style="font-family:var(--fm);font-size:.74rem;color:var(--dm);margin-top:.15rem">${t}</div></td>
         <td style="text-align:right;font-family:var(--fm);color:var(--dm)">${p.count}</td>

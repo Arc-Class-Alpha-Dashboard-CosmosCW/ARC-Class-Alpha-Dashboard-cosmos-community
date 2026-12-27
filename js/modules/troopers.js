@@ -225,9 +225,12 @@ function troopersLoadOpts(){
   return _troopersOptsPromise;
 }
 
+/* La couleur d'une unite vient du doc et finit dans un attribut style :
+   on n'accepte qu'un code hexadecimal, sinon la couleur par defaut. */
 function troopersRegColor(name){
   const u=_troopersOpts&&(_troopersOpts.regiments||[]).find(r=>r.name===name);
-  return REGIMENT_COLORS[name]||(u&&u.color&&u.color!=="#ffffff"?u.color:"")||"#00e5ff";
+  const c=u&&/^#[0-9a-f]{3,8}$/i.test(String(u.color||""))?String(u.color):"";
+  return REGIMENT_COLORS[name]||(c&&c.toLowerCase()!=="#ffffff"?c:"")||"#00e5ff";
 }
 
 /* Options d'une liste deroulante ; la valeur actuelle reste choisie
@@ -315,10 +318,11 @@ function troopersRenderUnits(){
   const l=_troopersOpts.regiments||[];
   box.innerHTML=l.length?l.map(r=>{
     const col=troopersRegColor(r.name);
+    const used=parseInt(r.used,10)||0, places=parseInt(r.places,10)||0;
     return `<div class="tr-unit">
       <span class="grade-pill" style="color:${col}">${esc(r.name)}</span>
-      <span class="mono-dm">${r.used} / ${r.places} place${r.places>1?"s":""} occupée${r.used>1?"s":""}</span>
-      <button class="sbtn tr-del" onclick="occupe(this,()=>troopersDeleteUnit('${esc(r.name)}'))" title="Supprimer l'unité ${esc(r.name)}"><i data-lucide="trash-2"></i>Supprimer</button>
+      <span class="mono-dm">${used} / ${places} place${places>1?"s":""} occupée${used>1?"s":""}</span>
+      <button class="sbtn tr-del" onclick="occupe(this,()=>troopersDeleteUnit('${troopersJs(r.name)}'))" title="Supprimer l'unité ${esc(r.name)}"><i data-lucide="trash-2"></i>Supprimer</button>
     </div>`;
   }).join(""):`<p class="mono-dm">Aucune unité dans le doc.</p>`;
   lucideRefresh();
