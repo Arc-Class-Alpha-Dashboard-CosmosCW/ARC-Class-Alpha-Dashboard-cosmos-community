@@ -702,16 +702,38 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#us
       return fetch(FN + qs, { headers:h }).then(function(r){ return r.json(); });
     });
   }
+  /* Jeton aleatoire joint a la demande puis relu au retour. Sans lui, un lien
+     prepare par un tiers (?code=...) ouvrirait ici le compte de ce tiers. */
+  var STATE_KEY = 'arcDiscordState';
+  function newState(){
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    return [].map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  /* La page d'autorisation doit etre celle de Discord, quoi que reponde la fonction. */
+  function isDiscordUrl(raw){
+    try{ var u = new URL(raw); return u.protocol === 'https:' && /^(www\.)?discord(app)?\.com$/.test(u.hostname); }
+    catch(e){ return false; }
+  }
   window.discordLogin = function(){
     toast('Connexion Discord...');
     fnFetch('?action=login').then(function(res){
-      if(res && res.ok && res.url){ location.href = res.url; }
-      else { toast((res && res.error) || 'Connexion Discord indisponible.'); }
+      if(!(res && res.ok && isDiscordUrl(res.url))){ toast((res && res.error) || 'Connexion Discord indisponible.'); return; }
+      var st = newState(), dest = new URL(res.url);
+      dest.searchParams.set('state', st);
+      try{ sessionStorage.setItem(STATE_KEY, st); }catch(e){}
+      location.href = dest.toString();
     }).catch(function(e){ toast('Erreur Discord : ' + e.message); });
   };
   function handleReturn(){
     var p; try{ p = new URLSearchParams(location.search); }catch(e){ return; }
     var code = p.get('code'); if(!code) return;
+    var want = null;
+    try{ want = sessionStorage.getItem(STATE_KEY); sessionStorage.removeItem(STATE_KEY); }catch(e){}
+    if(!want || p.get('state') !== want){
+      try{ history.replaceState(null, '', location.pathname); }catch(e){}
+      toast('Connexion Discord refusee : demande inconnue ou expiree.');
+      return;
+    }
     toast('Verification du role Discord...');
     fnFetch('?action=verify&code=' + encodeURIComponent(code)).then(function(res){
       try{ history.replaceState(null, '', location.pathname); }catch(e){}
