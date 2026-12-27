@@ -82,7 +82,7 @@ function rapPiecesHtml(r){
   const items=ps.map(p=>{
     const lien=esc(p.url), nom=esc(p.nom);
     if(rapEstImage(p.url)){
-      return `<a class="rap-pj-img" href="${lien}" target="_blank" rel="noopener noreferrer" title="${nom}"><img src="${lien}" alt="${nom}" loading="lazy"><span>${nom}</span></a>`;
+      return `<a class="rap-pj-img" href="${lien}" target="_blank" rel="noopener noreferrer" title="${nom}"><img src="${lien}" alt="${nom}" loading="lazy" referrerpolicy="no-referrer"><span>${nom}</span></a>`;
     }
     return `<a class="rap-pj-doc" href="${lien}" target="_blank" rel="noopener noreferrer" title="${nom}"><span class="rap-pj-t">${p.t==="fichier"?"fichier":"lien"}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${nom}</span>${p.taille?`<span class="rap-pj-s">${esc(rapTaille(p.taille))}</span>`:""}</a>`;
   }).join("");
