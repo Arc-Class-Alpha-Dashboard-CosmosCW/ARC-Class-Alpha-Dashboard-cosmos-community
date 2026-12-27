@@ -270,14 +270,12 @@ const Auth=(function(){
       return d||null;
     }
     if(r.failed)return undefined;
-    /* Repli tant que la fonction SQL n'est pas installée : comparaison
-       côté client, qui suppose pass_hash lisible par la clé anon. */
-    const filter=(ident&&uh)
-      ?`or=(user_hash.eq.${encodeURIComponent(uh)},display.eq.${encodeURIComponent(ident)})`
-      :`user_hash=eq.${encodeURIComponent(uh)}`;
-    const rows=await supaGet(T.users,filter);
-    if(rows===null)return undefined;
-    return rows.find(x=>String(x.pass_hash)===String(ph))||null;
+    /* Fonction arc_login absente. L'ancien repli relisait pass_hash avec la
+       clé publique pour comparer dans le navigateur : il obligeait à laisser
+       cette colonne lisible par tout le monde. On ne tranche plus ici, la
+       connexion attend que la fonction soit installée. */
+    console.warn("arc_login introuvable : exécute securite.sql dans Supabase");
+    return undefined;
   }
 
   function gradeOf(r){
