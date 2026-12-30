@@ -782,3 +782,33 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#us
   }
   if(!install()){ window.addEventListener('load',install); setTimeout(install,1500); setTimeout(install,4000); }
 })();
+
+/* ===== Recrutements ouverts à tous (ARC Alpha) — 2026-12-30 =====
+   Avant : remplir / envoyer un recrutement était « Réservé aux SGT et au-dessus »
+   (verrou canEdit('recrutements') basé sur le grade). Désormais, TOUTE personne
+   connectée peut remplir les recrutements ; seuls les comptes en lecture seule
+   (role 'brs') restent exclus. On n'ouvre QUE la clé 'recrutements' : tous les
+   autres onglets gardent exactement leurs droits. L'édition des MODÈLES de
+   formulaire (canEditRecForms) reste réservée à l'administration — non touchée. */
+(function(){
+  if(window.__recOuvertATous) return; window.__recOuvertATous=1;
+  function patch(){
+    if(typeof canEdit!=='function' || canEdit.__recWrapped) return typeof canEdit==='function';
+    var orig = canEdit;
+    var w = function(tab){
+      if(tab==='recrutements'){
+        try{
+          if(!(typeof Auth!=='undefined' && Auth && Auth.ok && Auth.ok())) return false; // doit être connecté
+          if(typeof session!=='undefined' && session && session.role==='brs') return false; // lecture seule exclue
+          return true; // tout le monde peut remplir les recrutements
+        }catch(e){ /* en cas de souci, comportement d'origine */ }
+      }
+      return orig.apply(this, arguments);
+    };
+    w.__recWrapped = true;
+    try{ canEdit = w; }catch(e){}
+    try{ window.canEdit = w; }catch(e){}
+    return true;
+  }
+  if(!patch()){ window.addEventListener('load', patch); setTimeout(patch,1500); setTimeout(patch,4000); }
+})();
